@@ -1,0 +1,38 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nenhum CSV ou ZIP bruto versionado em data/raw/
+        run: |
+          bad=$(git ls-files 'data/raw/*.csv' 'data/raw/*.zip')
+          if [ -n "$bad" ]; then
+            echo "Arquivos brutos versionados:"; echo "$bad"; exit 1
+          fi
+          echo "OK  nenhum CSV/ZIP bruto versionado"
+
+      - name: Arquivos do site existem
+        run: |
+          for f in docs/index.html docs/style.css docs/app.js docs/data/summary.json; do
+            test -f "$f" || { echo "Ausente: $f"; exit 1; }
+          done
+          echo "OK  arquivos do site presentes"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Integridade do summary.json
+        run: python scripts/validate_json.py

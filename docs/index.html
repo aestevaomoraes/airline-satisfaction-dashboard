@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satisfação de passageiros — Painel executivo</title>
+  <meta name="description" content="Painel executivo de satisfação de passageiros aéreos (Kaggle Playground Series S6E10).">
+  <script>
+    // Aplica o tema antes da primeira pintura.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navegação e filtros">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✈</span> Voo&nbsp;Claro
+      <button type="button" class="icon-btn drawer-close" id="closeDrawer" aria-label="Fechar filtros">✕</button>
+    </div>
+    <nav aria-label="Seções">
+      <a href="#visao">Visão geral</a>
+      <a href="#satisfacao">Satisfação</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#leitura">Leitura do recorte</a>
+    </nav>
+    <form id="filters">
+      <h2>Filtros</h2>
+      <div id="filterFields"></div>
+      <button type="button" class="btn-primary" id="clear">Limpar filtros</button>
+    </form>
+  </aside>
+  <div class="overlay" id="overlay" hidden></div>
+
+  <div class="page">
+    <header class="topbar">
+      <button type="button" class="btn drawer-open" id="openDrawer" aria-controls="sidebar" aria-expanded="false">☰ Filtros <span id="filterCount"></span></button>
+      <div class="title">
+        <h1>Satisfação de passageiros</h1>
+        <p>Painel executivo do recorte selecionado</p>
+      </div>
+      <button type="button" class="btn" id="themeToggle"></button>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <p class="status" id="status" role="status">Carregando dados…</p>
+      <div id="dashboard" hidden>
+        <div class="chips" id="chips" aria-live="polite"></div>
+
+        <section class="kpis" id="visao" aria-label="Indicadores principais"></section>
+
+        <section class="row row-mid" id="satisfacao">
+          <article class="card">
+            <h2>Satisfação por atraso na chegada</h2>
+            <p class="sub">% de satisfeitos em cada faixa. O traço marca a mesma faixa na base completa.</p>
+            <div id="delayChart"></div>
+          </article>
+          <article class="card">
+            <h2>Satisfação no recorte</h2>
+            <p class="sub">Proporção de passageiros</p>
+            <div id="satDonut"></div>
+          </article>
+          <article class="card">
+            <h2>Perfil</h2>
+            <div class="segmented" role="group" aria-label="Dimensão do perfil">
+              <button type="button" data-profile="travel_type" aria-pressed="true">Tipo de viagem</button>
+              <button type="button" data-profile="customer_type" aria-pressed="false">Fidelidade</button>
+            </div>
+            <div id="profileDonut"></div>
+          </article>
+        </section>
+
+        <section class="row row-base">
+          <article class="card" id="servicos">
+            <h2>Notas médias dos serviços</h2>
+            <p class="sub">Escala de 1 a 5, sem as notas 0. O traço marca a média da base completa. Passe o cursor ou use Tab para ver detalhes.</p>
+            <div id="serviceChart"></div>
+            <details>
+              <summary>Ver tabela</summary>
+              <div class="table-wrap" id="serviceTable"></div>
+            </details>
+          </article>
+          <div class="side">
+            <article class="card">
+              <h2>Resumo por classe</h2>
+              <p class="sub" id="classNote"></p>
+              <div id="classCard"></div>
+            </article>
+            <article class="card highlight" id="leitura" aria-live="polite"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="footer"></footer>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
